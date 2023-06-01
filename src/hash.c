@@ -54,7 +54,8 @@ nodo_t *par_clave_valor_crear(const char *clave, void *valor)
     if (!par_nuevo)
         return NULL; 
 
-    par_nuevo->clave = (char *) clave;
+    par_nuevo->clave = malloc(strlen(clave) + 1); 
+    strcpy(par_nuevo->clave, clave); 
     par_nuevo->valor = valor; 
     par_nuevo->siguiente = NULL; 
     return par_nuevo; 
@@ -79,20 +80,6 @@ hash_t *rehash(hash_t *hash)
     *hash = *hash_nuevo;
     *hash_nuevo = hash_aux; 
     hash_destruir(hash_nuevo); 
-
-    // nodo_t **vector_viejo = hash->vector; 
-    // hash->vector = malloc((hash->capacidad*2) * sizeof(nodo_t *)); 
-    // hash->capacidad *= 2; 
-    // hash->cantidad = 0; 
-
-    // for (int posicion = 0; posicion < hash->capacidad; posicion++) {
-    //     nodo_t *actual = vector_viejo[posicion]; 
-    //     while(actual) {
-    //         hash_insertar(hash, actual->clave, actual->valor, NULL); 
-    //         actual = actual->siguiente;
-    //     }
-    // }
-    // free(vector_viejo); 
     return hash; 
 }
 
@@ -171,6 +158,7 @@ void *hash_quitar(hash_t *hash, const char *clave)
         hash->vector[posicion] = actual->siguiente; 
         elemento_quitado = actual->valor; 
         hash->cantidad--; 
+        free(actual->clave); 
         free(actual); 
         return elemento_quitado; 
     }
@@ -181,6 +169,7 @@ void *hash_quitar(hash_t *hash, const char *clave)
             nodo_quitado = actual->siguiente; 
             actual->siguiente = actual->siguiente->siguiente; 
             hash->cantidad--;  
+            free(nodo_quitado->clave);
             free(nodo_quitado); 
             return elemento_quitado; 
         }
@@ -250,6 +239,7 @@ void hash_destruir_todo(hash_t *hash, void (*destructor)(void *))
         while(actual_siguiente) {
             if (destructor) 
                 destructor(actual->valor); 
+            free(actual->clave); 
             free(actual);
             hash->cantidad--; 
             actual = actual_siguiente; 
@@ -257,6 +247,7 @@ void hash_destruir_todo(hash_t *hash, void (*destructor)(void *))
         } 
         if (destructor)
             destructor(actual->valor); 
+        free(actual->clave); 
         free(actual); 
         hash->cantidad--; 
     }
