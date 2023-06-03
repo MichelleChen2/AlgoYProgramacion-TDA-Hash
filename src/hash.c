@@ -29,8 +29,12 @@ hash_t *hash_crear(size_t capacidad)
 
     capacidad = (capacidad < CAPACIDAD_MIN) ? CAPACIDAD_MIN : capacidad; 
     
-    hash_nuevo->capacidad = capacidad; 
     hash_nuevo->vector = calloc(1, capacidad * sizeof(nodo_t *)); 
+
+    if (!hash_nuevo->vector) 
+        return NULL; 
+    
+    hash_nuevo->capacidad = capacidad; 
 	return hash_nuevo;
 }
 
@@ -49,7 +53,7 @@ unsigned int funcion_hash(const char *str)
 
 nodo_t *par_clave_valor_crear(const char *clave, void *valor) 
 {
-    nodo_t *par_nuevo = calloc(1, sizeof(nodo_t)); 
+    nodo_t *par_nuevo = malloc(1*sizeof(nodo_t)); 
 
     if (!par_nuevo)
         return NULL; 
