@@ -8,85 +8,83 @@
 #define CAPACIDAD_MIN 3
 
 typedef struct nodo {
-    char *clave; 
-    void *valor; 
-    struct nodo *siguiente; 
-} nodo_t; 
+	char *clave;
+	void *valor;
+	struct nodo *siguiente;
+} nodo_t;
 
 struct hash {
-    nodo_t **vector; 
-    size_t capacidad; 
-    size_t cantidad; 
-}; 
-
+	nodo_t **vector;
+	size_t capacidad;
+	size_t cantidad;
+};
 
 hash_t *hash_crear(size_t capacidad)
 {
-    hash_t *hash_nuevo = calloc(1, sizeof(hash_t)); 
+	hash_t *hash_nuevo = calloc(1, sizeof(hash_t));
 
-    if (!hash_nuevo)
-        return NULL; 
+	if (!hash_nuevo)
+		return NULL;
 
-    capacidad = (capacidad < CAPACIDAD_MIN) ? CAPACIDAD_MIN : capacidad; 
-    
-    hash_nuevo->vector = calloc(1, capacidad * sizeof(nodo_t *)); 
+	capacidad = (capacidad < CAPACIDAD_MIN) ? CAPACIDAD_MIN : capacidad;
 
-    if (!hash_nuevo->vector) 
-        return NULL; 
-    
-    hash_nuevo->capacidad = capacidad; 
+	hash_nuevo->vector = calloc(1, capacidad * sizeof(nodo_t *));
+
+	if (!hash_nuevo->vector)
+		return NULL;
+
+	hash_nuevo->capacidad = capacidad;
 	return hash_nuevo;
 }
 
-unsigned int funcion_hash(const char *str) 
+unsigned int funcion_hash(const char *str)
 {
-    unsigned int hash = 5381;
-    int i = 0;
-    
-    while (str[i] != '\0') {
-        hash = (hash * 33) ^ ((unsigned int) str[i]);
-        i++;
-    }
-    
-    return hash; 
+	unsigned int hash = 5381;
+	int i = 0;
+
+	while (str[i] != '\0') {
+		hash = (hash * 33) ^ ((unsigned int)str[i]);
+		i++;
+	}
+
+	return hash;
 }
 
-nodo_t *par_clave_valor_crear(const char *clave, void *valor) 
+nodo_t *par_clave_valor_crear(const char *clave, void *valor)
 {
-    nodo_t *par_nuevo = malloc(1*sizeof(nodo_t)); 
+	nodo_t *par_nuevo = malloc(1 * sizeof(nodo_t));
 
-    if (!par_nuevo)
-        return NULL; 
+	if (!par_nuevo)
+		return NULL;
 
-    par_nuevo->clave = malloc(strlen(clave) + 1); 
-    strcpy(par_nuevo->clave, clave); 
-    par_nuevo->valor = valor; 
-    par_nuevo->siguiente = NULL; 
-    return par_nuevo; 
+	par_nuevo->clave = malloc(strlen(clave) + 1);
+	strcpy(par_nuevo->clave, clave);
+	par_nuevo->valor = valor;
+	par_nuevo->siguiente = NULL;
+	return par_nuevo;
 }
 
-hash_t *rehash(hash_t *hash) 
+hash_t *rehash(hash_t *hash)
 {
-    hash_t *hash_nuevo = hash_crear(hash->capacidad*2); 
+	hash_t *hash_nuevo = hash_crear(hash->capacidad * 2);
 
-    if (!hash_nuevo)
-        return NULL; 
+	if (!hash_nuevo)
+		return NULL;
 
-    for (int posicion = 0; posicion < hash->capacidad; posicion++) {
-        nodo_t *actual = hash->vector[posicion]; 
-        while(actual) {
-
-            hash_nuevo = hash_insertar(hash_nuevo, actual->clave, actual->valor, NULL); 
-            actual = actual->siguiente;
-        }
-    }
-    hash_t hash_aux = *hash; 
-    *hash = *hash_nuevo;
-    *hash_nuevo = hash_aux; 
-    hash_destruir(hash_nuevo); 
-    return hash; 
+	for (int posicion = 0; posicion < hash->capacidad; posicion++) {
+		nodo_t *actual = hash->vector[posicion];
+		while (actual) {
+			hash_nuevo = hash_insertar(hash_nuevo, actual->clave,
+						   actual->valor, NULL);
+			actual = actual->siguiente;
+		}
+	}
+	hash_t hash_aux = *hash;
+	*hash = *hash_nuevo;
+	*hash_nuevo = hash_aux;
+	hash_destruir(hash_nuevo);
+	return hash;
 }
-
 
 hash_t *hash_insertar(hash_t *hash, const char *clave, void *elemento,
 		      void **anterior)
@@ -94,55 +92,55 @@ hash_t *hash_insertar(hash_t *hash, const char *clave, void *elemento,
 	if (!hash || !clave)
 		return NULL;
 
-    float factor_carga = (float) (hash->cantidad + 1) / (float) hash->capacidad; 
+	float factor_carga =
+		(float)(hash->cantidad + 1) / (float)hash->capacidad;
 
-    if (factor_carga > FACTOR_CARGA_MAXIMO) {
-        hash_t *rehasheado = rehash(hash);
-        
-        if (!rehasheado)
-            return NULL; 
+	if (factor_carga > FACTOR_CARGA_MAXIMO) {
+		hash_t *rehasheado = rehash(hash);
 
-        hash = rehasheado; 
-    }
+		if (!rehasheado)
+			return NULL;
 
-    size_t posicion = (size_t) (funcion_hash(clave) % hash->capacidad);
+		hash = rehasheado;
+	}
 
-    if (!hash->vector[posicion]) {
-        nodo_t *par = par_clave_valor_crear(clave, elemento); 
+	size_t posicion = (size_t)(funcion_hash(clave) % hash->capacidad);
 
-        if (!par)
-            return hash; 
-        
-        if (anterior)
-            *anterior = NULL; 
+	if (!hash->vector[posicion]) {
+		nodo_t *par = par_clave_valor_crear(clave, elemento);
 
-        hash->vector[posicion] = par; 
-        hash->cantidad++;
-        return hash; 
-    }
+		if (!par)
+			return hash;
 
-    nodo_t *actual = hash->vector[posicion]; 
-    while (actual) {
- 
-        if (strcmp(actual->clave, clave) == 0) {
-            if (anterior)
-                *anterior = actual->valor; 
-            actual->valor = elemento; 
-            return hash; 
-        }
-        actual = actual->siguiente; 
-    }
+		if (anterior)
+			*anterior = NULL;
 
-    nodo_t *par = par_clave_valor_crear(clave, elemento); 
+		hash->vector[posicion] = par;
+		hash->cantidad++;
+		return hash;
+	}
 
-    if (!par)
-        return hash; 
+	nodo_t *actual = hash->vector[posicion];
+	while (actual) {
+		if (strcmp(actual->clave, clave) == 0) {
+			if (anterior)
+				*anterior = actual->valor;
+			actual->valor = elemento;
+			return hash;
+		}
+		actual = actual->siguiente;
+	}
 
-    par->siguiente = hash->vector[posicion]; 
-    hash->vector[posicion] = par; 
-    if (anterior)
-        *anterior = NULL; 
-    hash->cantidad++;
+	nodo_t *par = par_clave_valor_crear(clave, elemento);
+
+	if (!par)
+		return hash;
+
+	par->siguiente = hash->vector[posicion];
+	hash->vector[posicion] = par;
+	if (anterior)
+		*anterior = NULL;
+	hash->cantidad++;
 
 	return hash;
 }
@@ -152,34 +150,34 @@ void *hash_quitar(hash_t *hash, const char *clave)
 	if (!hash || !clave || !hash_contiene(hash, clave))
 		return NULL;
 
-	size_t posicion = (size_t) funcion_hash(clave) % hash->capacidad; 
+	size_t posicion = (size_t)funcion_hash(clave) % hash->capacidad;
 
-    nodo_t *actual = hash->vector[posicion];
-    nodo_t *nodo_quitado = NULL; 
-    void *elemento_quitado = NULL; 
+	nodo_t *actual = hash->vector[posicion];
+	nodo_t *nodo_quitado = NULL;
+	void *elemento_quitado = NULL;
 
-    if (strcmp(actual->clave, clave) == 0) {
-        hash->vector[posicion] = actual->siguiente; 
-        elemento_quitado = actual->valor; 
-        hash->cantidad--; 
-        free(actual->clave); 
-        free(actual); 
-        return elemento_quitado; 
-    }
+	if (strcmp(actual->clave, clave) == 0) {
+		hash->vector[posicion] = actual->siguiente;
+		elemento_quitado = actual->valor;
+		hash->cantidad--;
+		free(actual->clave);
+		free(actual);
+		return elemento_quitado;
+	}
 
-    while (actual->siguiente) {
-        if (strcmp(actual->siguiente->clave, clave) == 0)  {
-            elemento_quitado = actual->siguiente->valor;  
-            nodo_quitado = actual->siguiente; 
-            actual->siguiente = actual->siguiente->siguiente; 
-            hash->cantidad--;  
-            free(nodo_quitado->clave);
-            free(nodo_quitado); 
-            return elemento_quitado; 
-        }
-        actual = actual->siguiente;
-    }
-    return NULL; 
+	while (actual->siguiente) {
+		if (strcmp(actual->siguiente->clave, clave) == 0) {
+			elemento_quitado = actual->siguiente->valor;
+			nodo_quitado = actual->siguiente;
+			actual->siguiente = actual->siguiente->siguiente;
+			hash->cantidad--;
+			free(nodo_quitado->clave);
+			free(nodo_quitado);
+			return elemento_quitado;
+		}
+		actual = actual->siguiente;
+	}
+	return NULL;
 }
 
 void *hash_obtener(hash_t *hash, const char *clave)
@@ -187,18 +185,18 @@ void *hash_obtener(hash_t *hash, const char *clave)
 	if (!hash || !clave)
 		return NULL;
 
-    size_t posicion = (size_t) funcion_hash(clave) % hash->capacidad; 
+	size_t posicion = (size_t)funcion_hash(clave) % hash->capacidad;
 
-    if (!hash->vector[posicion])
-        return NULL; 
-    
-    nodo_t *actual = hash->vector[posicion];
-    while (actual) {
-        if (strcmp(actual->clave, clave) == 0)  {
-            return actual->valor; 
-        }
-        actual = actual->siguiente;
-    }
+	if (!hash->vector[posicion])
+		return NULL;
+
+	nodo_t *actual = hash->vector[posicion];
+	while (actual) {
+		if (strcmp(actual->clave, clave) == 0) {
+			return actual->valor;
+		}
+		actual = actual->siguiente;
+	}
 	return NULL;
 }
 
@@ -207,9 +205,9 @@ bool hash_contiene(hash_t *hash, const char *clave)
 	if (!hash || !clave)
 		return NULL;
 
-    if (hash_obtener(hash, clave)) {
-        return true; 
-    }
+	if (hash_obtener(hash, clave)) {
+		return true;
+	}
 	return false;
 }
 
@@ -229,34 +227,34 @@ void hash_destruir_todo(hash_t *hash, void (*destructor)(void *))
 {
 	if (!hash)
 		return;
-    
-    nodo_t *actual = NULL; 
-    nodo_t *actual_siguiente = NULL; 
 
-    for (int posicion = 0; posicion < hash->capacidad; posicion++) {
-        actual = hash->vector[posicion]; 
+	nodo_t *actual = NULL;
+	nodo_t *actual_siguiente = NULL;
 
-        if (!actual)
-            continue; 
+	for (int posicion = 0; posicion < hash->capacidad; posicion++) {
+		actual = hash->vector[posicion];
 
-        actual_siguiente = actual->siguiente; 
-        while(actual_siguiente) {
-            if (destructor) 
-                destructor(actual->valor); 
-            free(actual->clave); 
-            free(actual);
-            hash->cantidad--; 
-            actual = actual_siguiente; 
-            actual_siguiente = actual_siguiente->siguiente;         
-        } 
-        if (destructor)
-            destructor(actual->valor); 
-        free(actual->clave); 
-        free(actual); 
-        hash->cantidad--; 
-    }
+		if (!actual)
+			continue;
 
-    free(hash->vector); 
+		actual_siguiente = actual->siguiente;
+		while (actual_siguiente) {
+			if (destructor)
+				destructor(actual->valor);
+			free(actual->clave);
+			free(actual);
+			hash->cantidad--;
+			actual = actual_siguiente;
+			actual_siguiente = actual_siguiente->siguiente;
+		}
+		if (destructor)
+			destructor(actual->valor);
+		free(actual->clave);
+		free(actual);
+		hash->cantidad--;
+	}
+
+	free(hash->vector);
 	free(hash);
 }
 
@@ -265,21 +263,21 @@ size_t hash_con_cada_clave(hash_t *hash,
 			   void *aux)
 {
 	size_t n = 0;
-    bool resultado = true; 
+	bool resultado = true;
 
 	if (!hash || !f)
 		return n;
 
-    for (int posicion = 0; posicion < hash->capacidad; posicion++) {
-        nodo_t *actual = hash->vector[posicion]; 
-        while(actual) {
-            resultado = f(actual->clave, actual->valor, aux); 
-            n++;
-            if (!resultado)
-                return n;  
-            actual = actual->siguiente;
-        }
-    }
+	for (int posicion = 0; posicion < hash->capacidad; posicion++) {
+		nodo_t *actual = hash->vector[posicion];
+		while (actual) {
+			resultado = f(actual->clave, actual->valor, aux);
+			n++;
+			if (!resultado)
+				return n;
+			actual = actual->siguiente;
+		}
+	}
 
 	return n;
 }
