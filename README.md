@@ -2,9 +2,9 @@
 <img width="32px" src="img/algo2.svg">
 </div>
 
-# TDA HASH
+## Algoritmos y Progamación II - 1C2023
 
-## Repositorio de Michelle Chen - 105506 - mchen@fi.uba.ar
+### TDA Hash: Michelle Chen - 105506 - mchen@fi.uba.ar
 
 - Para compilar:
 
